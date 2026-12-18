@@ -20,7 +20,7 @@
 - **域名与站长**：DNS 多源 DoH 对比（阿里 / 腾讯 / Cloudflare / Google）、IP 归属地与 ASN 批量查询、RDAP 域名查询（含 EPP 中文释义）、ICP 备案查询（公开接口 / 自定义模板 + 官方直达）。
 - **开发与分析**：API 调试台（CORS 直连、Params/Headers/Body/Auth、历史、cURL 导出）、HAR 流量分析（纯本地）、正则测试器（三色高亮/捕获组/替换/模板）、WebSocket 调试（UTF-8/Hex）、端口与协议速查。
 - **计算与加密（纯离线）**：编码与加密 10 合一（MD5/SHA/HMAC、Web Crypto AES-GCM/CBC、时间戳、UUID/随机密钥、Base64/URL、URL/Query、Unicode、HTML、任意大整数进制 2–62、JWT/Punycode）、子网掩码（IPv4/IPv6 CIDR、32 位二进制条、VLSM、聚合、EUI-64）、IP/MAC 换算（含离线 OUI 厂商库）、带宽与 MTU 计算。
-- **网工运维（纯离线 · v1.1.0 新增）**：配置对比 Diff（LCS 行级比对、忽略空行/注释、Unified Diff 复制）、多厂商 CLI 速查（Cisco / 华为 / 华三 / 锐捷 / Juniper / Linux 六厂商 30 条高频命令对照）、Cron 与配置转换（5 段 Cron 中文解析与未来 10 次触发时间，JSON / YAML / TOML 互转）、光功率与链路预算（dBm / mW 互转、光衰余量评估与 12 款常见光模块参考表）。
+- **网工运维（纯离线 · v1.2.0 升级）**：专业配置对比 Diff（打开本地文件、并排/统一视图、行内词级高亮、缩进块父级保留、智能去噪、回滚草案与离线 HTML 审计报告）、多厂商 CLI 速查（10 大厂商 156 条命令对照，含华为 USG / 华三 SecPath / 山石 StoneOS / 深信服 AF，支持参数填槽、分级筛选、收藏与自定义）、Cron 与配置转换（5 段 Cron 中文解析与未来 10 次触发时间，JSON / YAML / TOML 互转）、光功率与链路预算（dBm / mW 互转、光衰余量评估与 12 款常见光模块参考表）。
 - **全局体验**：浅色极简 / 深色监控双主题、卡片/宫格/列表视图切换、`⌘K / Ctrl+K` 智能命令面板（识别 IP/CIDR/域名/MAC/时间戳）、每个工具独立 Hash 分享链接、移动端一体化底栏。
 
 ## 本地运行与构建

@@ -1,6 +1,6 @@
 export const RELEASES_URL = 'https://github.com/cnxin/netpulse/releases/latest';
 export const REPO_URL = 'https://github.com/cnxin/netpulse';
-export const WEB_VERSION = 'v1.1.0';
+export const WEB_VERSION = 'v1.2.0';
 export const CLIENT_VERSION = 'v2.1.0';
 
 export type Tone = 'accent' | 'ok' | 'warn' | 'err' | 'violet';
@@ -45,7 +45,7 @@ export const TOOL_MODULES: ToolModule[] = [
   { id: 'domain', title: '域名与站长', shortTitle: '域名站长', subtitle: 'DNS 多源 DoH 对比、IP 归属地、RDAP 与备案核验', tone: 'violet' },
   { id: 'dev', title: '开发与分析', shortTitle: '开发分析', subtitle: 'API 调试台、HAR 流量分析、正则测试、WebSocket 与速查', tone: 'accent' },
   { id: 'calc', title: '计算与加密', shortTitle: '计算加密', subtitle: '纯离线编码加密 10 合一、子网掩码、IP/MAC 换算与带宽', tone: 'warn' },
-  { id: 'ops', title: '网工运维', shortTitle: '网工运维', subtitle: '配置对比 Diff、六厂商 CLI 速查、Cron/配置换算与光功率预算', tone: 'violet' },
+  { id: 'ops', title: '网工运维', shortTitle: '网工运维', subtitle: '专业配置对比 Diff、10 厂商 CLI 速查、Cron/配置换算与光功率预算', tone: 'violet' },
 ];
 
 export const WEB_TOOLS: WebToolMeta[] = [
@@ -219,19 +219,19 @@ export const WEB_TOOLS: WebToolMeta[] = [
     id: 'config-diff',
     title: '配置对比 Diff',
     shortTitle: '配置对比',
-    subtitle: '交换机 / 路由器 / 服务器变更前后 LCS 行级比对，支持忽略空行注释与导出',
+    subtitle: '并排/统一视图、行内词级高亮、缩进块父级保留、去噪过滤、回滚草案与 HTML 报告',
     module: 'ops',
     tone: 'ok',
     mode: 'offline',
     modeLabel: '纯离线',
-    badge: '新',
-    keywords: ['diff', 'compare', 'config', 'patch', 'unified', 'switch', '对比', '配置', '变更', '割接'],
+    badge: '升级',
+    keywords: ['diff', 'compare', 'config', 'patch', 'unified', 'switch', 'rollback', 'html', '对比', '配置', '变更', '割接', '回滚'],
   },
   {
     id: 'vendor-cli',
     title: '多厂商 CLI 速查',
     shortTitle: 'CLI速查',
-    subtitle: 'Cisco / 华为 / 华三 / 锐捷 / Juniper / Linux 六厂商 30 条高频命令对照',
+    subtitle: '10 大厂商（含华为 USG/华三 SecPath/山石/深信服）156 条命令对照、参数填槽与收藏',
     module: 'ops',
     tone: 'violet',
     mode: 'offline',

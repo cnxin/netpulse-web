@@ -44,7 +44,13 @@ import {
   parseConfig,
   parseCron,
 } from '../src/utils/neteng.ts';
-import { CLI_VENDORS, VENDOR_CLI_ENTRIES } from '../src/data/vendorCli.ts';
+import { applyCliPlaceholders, CLI_VENDORS, VENDOR_CLI_ENTRIES } from '../src/data/vendorCli.ts';
+import {
+  buildVisibleDiffItems,
+  computeConfigDiff,
+  formatHtmlReport,
+  generatePatchAndRollback,
+} from '../src/utils/configDiff.ts';
 import { TOOL_MODULES, WEB_TOOLS } from '../src/data/tools.ts';
 
 describe('subnet math', () => {
@@ -287,8 +293,26 @@ describe('neteng offline helpers (v1.1.0)', () => {
       'overload',
     );
     assert.equal(OPTICAL_MODULES.length, 12);
-    assert.equal(CLI_VENDORS.length, 6);
-    assert.equal(VENDOR_CLI_ENTRIES.length, 30);
+    assert.equal(CLI_VENDORS.length, 10);
+    assert.equal(VENDOR_CLI_ENTRIES.length, 156);
+    assert.equal(
+      applyCliPlaceholders('int <IF>.<VLAN> <IP>', { '<IF>': 'Gi0/0/1', '<VLAN>': '100', '<IP>': '' }),
+      'int Gi0/0/1.100 <IP>',
+    );
+    const diff = computeConfigDiff(
+      '# Last updated 1\ninterface Gi0/0/1\n mtu 1500\n#\n',
+      '# Last updated 2\ninterface Gi0/0/1\n mtu 9000\n description <script>x</script>\n#\n',
+      { ignoreDynamicHeaders: true },
+    );
+    assert.equal(diff.modified, 1);
+    assert.equal(diff.added, 1);
+    const vis = buildVisibleDiffItems(diff.rows, { onlyChanges: true, foldContext: false });
+    assert.equal(vis[0].type, 'header');
+    const drafts = generatePatchAndRollback(diff, 'huawei');
+    assert.ok(drafts.rollback.includes('undo description'));
+    const html = formatHtmlReport(diff);
+    assert.ok(html.includes('&lt;script&gt;'));
+    assert.ok(!html.includes('<script>x</script>'));
     assert.equal(TOOL_MODULES.length, 5);
     assert.equal(WEB_TOOLS.length, 19);
   });

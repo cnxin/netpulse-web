@@ -215,7 +215,7 @@ function splitBlocks(src: PrepLine[]): Array<{ headerKey: string; lines: PrepLin
       blocks.push({ headerKey: curKey, lines: cur });
       cur = [];
     }
-    if (cur.length === 0) curKey = line.isTopHeader ? line.key : `__chunk_${line.key}`;
+    if (cur.length === 0) curKey = line.isTopHeader ? line.key : line.blockHeader ? `hdr_${line.blockHeader}` : `__chunk_${line.key}`;
     cur.push(line);
   }
   if (cur.length > 0) blocks.push({ headerKey: curKey, lines: cur });

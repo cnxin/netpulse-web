@@ -1,10 +1,10 @@
 export const RELEASES_URL = 'https://github.com/cnxin/netpulse/releases/latest';
 export const REPO_URL = 'https://github.com/cnxin/netpulse';
-export const WEB_VERSION = 'v1.0.0';
-export const CLIENT_VERSION = 'v2.0.3';
+export const WEB_VERSION = 'v1.1.0';
+export const CLIENT_VERSION = 'v2.1.0';
 
 export type Tone = 'accent' | 'ok' | 'warn' | 'err' | 'violet';
-export type ModuleId = 'perf' | 'domain' | 'dev' | 'calc';
+export type ModuleId = 'perf' | 'domain' | 'dev' | 'calc' | 'ops';
 
 export interface ToolModule {
   id: ModuleId;
@@ -45,6 +45,7 @@ export const TOOL_MODULES: ToolModule[] = [
   { id: 'domain', title: '域名与站长', shortTitle: '域名站长', subtitle: 'DNS 多源 DoH 对比、IP 归属地、RDAP 与备案核验', tone: 'violet' },
   { id: 'dev', title: '开发与分析', shortTitle: '开发分析', subtitle: 'API 调试台、HAR 流量分析、正则测试、WebSocket 与速查', tone: 'accent' },
   { id: 'calc', title: '计算与加密', shortTitle: '计算加密', subtitle: '纯离线编码加密 10 合一、子网掩码、IP/MAC 换算与带宽', tone: 'warn' },
+  { id: 'ops', title: '网工运维', shortTitle: '网工运维', subtitle: '配置对比 Diff、六厂商 CLI 速查、Cron/配置换算与光功率预算', tone: 'violet' },
 ];
 
 export const WEB_TOOLS: WebToolMeta[] = [
@@ -214,6 +215,54 @@ export const WEB_TOOLS: WebToolMeta[] = [
     modeLabel: '纯离线',
     keywords: ['bandwidth', 'mtu', 'mss', 'wireguard', 'pppoe', '带宽', '传输'],
   },
+  {
+    id: 'config-diff',
+    title: '配置对比 Diff',
+    shortTitle: '配置对比',
+    subtitle: '交换机 / 路由器 / 服务器变更前后 LCS 行级比对，支持忽略空行注释与导出',
+    module: 'ops',
+    tone: 'ok',
+    mode: 'offline',
+    modeLabel: '纯离线',
+    badge: '新',
+    keywords: ['diff', 'compare', 'config', 'patch', 'unified', 'switch', '对比', '配置', '变更', '割接'],
+  },
+  {
+    id: 'vendor-cli',
+    title: '多厂商 CLI 速查',
+    shortTitle: 'CLI速查',
+    subtitle: 'Cisco / 华为 / 华三 / 锐捷 / Juniper / Linux 六厂商 30 条高频命令对照',
+    module: 'ops',
+    tone: 'violet',
+    mode: 'offline',
+    modeLabel: '纯离线',
+    badge: '新',
+    keywords: ['cli', 'cisco', 'huawei', 'h3c', 'ruijie', 'juniper', 'linux', 'vlan', 'bgp', 'ospf', 'lldp', '思科', '华为', '华三', '锐捷', '交换机', '命令', '速查'],
+  },
+  {
+    id: 'ops-calc',
+    title: 'Cron 与配置转换',
+    shortTitle: 'Cron/YAML',
+    subtitle: '5 段 Cron 中文解析与未来 10 次触发时间，JSON / YAML / TOML 离线互转',
+    module: 'ops',
+    tone: 'warn',
+    mode: 'offline',
+    modeLabel: '纯离线',
+    badge: '新',
+    keywords: ['cron', 'crontab', 'schedule', 'json', 'yaml', 'yml', 'toml', '定时', '计划任务', '配置转换'],
+  },
+  {
+    id: 'optical',
+    title: '光功率与链路预算',
+    shortTitle: '光功率',
+    subtitle: 'dBm / mW 互转、光纤衰耗与余量预算，内置 12 款常见光模块参考表',
+    module: 'ops',
+    tone: 'accent',
+    mode: 'offline',
+    modeLabel: '纯离线',
+    badge: '新',
+    keywords: ['optical', 'sfp', 'qsfp', 'dbm', 'mw', 'fiber', 'tx', 'rx', '光模块', '光功率', '光纤', '衰耗'],
+  },
 ];
 
 export const CODEC_TABS: CodecTabMeta[] = [
@@ -230,6 +279,8 @@ export const CODEC_TABS: CodecTabMeta[] = [
 ];
 
 export const DESKTOP_ONLY_FEATURES: DesktopOnlyMeta[] = [
+  { title: '专业双端打流与 iperf3 图形封装', subtitle: 'TCP 1–16 并发流、UDP 限速/丢包/抖动、双向、DSCP、阶梯 NDR 与服务器伴侣脚本', reason: '浏览器不支持原生多流 TCP/UDP 套接字或调用本机 iperf3 进程' },
+  { title: '路径 MTU / 巨型帧探测 (PMTUD)', subtitle: '基于系统 ping 不分片 (DF) 标志二分探测 1500/9000 MTU 与推荐 MSS', reason: '浏览器无法发送设置 DF 标志的 ICMP 报文' },
   { title: '原生免 root Traceroute / MTR', subtitle: '四端原生 ICMP/UDP 逐跳追踪、3 轮取样、实时 MTR 与归属地', reason: '浏览器无法设置 IP TTL 或接收 ICMP Time Exceeded' },
   { title: '零配置 ICMP Ping 与任意端口 TCPing', subtitle: '无需启动伴侣脚本，直接探测 22/3306/6379 等任意端口', reason: '网页版需依赖本机伴侣脚本或降级为 HTTP(S)/WS 探测' },
   { title: '局域网扫描与独立端口扫描', subtitle: 'ARP/NDP 发现局域网设备与 MAC、整网段并发端口扫描', reason: '浏览器沙盒禁用原始套接字与局域网广播' },

@@ -110,7 +110,7 @@ export const CommandPalette: React.FC = () => {
     const pages: PaletteAction[] = [
       { key: 'p-home', title: '概览与 IPv6', subtitle: '公网双栈检测与常用工具入口', icon: <Home size={16} />, run: () => navigate('/') },
       { key: 'p-probe', title: '连通诊断（Ping / TCPing）', subtitle: '浏览器直连探测 / 本机伴侣真 ICMP·TCPing / 命令生成', icon: <Activity size={16} />, run: () => navigate('/probe') },
-      { key: 'p-toolbox', title: '全部工具箱', subtitle: '按模块浏览 15 个在线工具', icon: <LayoutGrid size={16} />, run: () => navigate('/toolbox') },
+      { key: 'p-toolbox', title: '全部工具箱', subtitle: `按模块浏览 ${WEB_TOOLS.length} 个在线工具`, icon: <LayoutGrid size={16} />, run: () => navigate('/toolbox') },
       { key: 'p-desktop', title: '客户端专属 & 下载', subtitle: '局域网扫描、Wi-Fi 信道、原生 MTR 与抓包', icon: <Download size={16} />, run: () => navigate('/desktop') },
     ];
     for (const p of pages) {

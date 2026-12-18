@@ -73,7 +73,7 @@ export const OverviewPage: React.FC = () => {
               NetPulse Web 在线网络工具箱
             </h1>
             <p className="page-subtitle" style={{ marginTop: 4, maxWidth: 640 }}>
-              面向开发者与运维的轻量在线工具：内置 15 个免安装网页工具，并支持「访客本机直连」与「可选本机伴侣」两种本地 Ping / TCPing 模式。
+              面向开发者与运维的轻量在线工具：内置 {WEB_TOOLS.length} 个免安装网页工具，并支持「访客本机直连」与「可选本机伴侣」两种本地 Ping / TCPing 模式。
             </p>
           </div>
           <div className="row-wrap">

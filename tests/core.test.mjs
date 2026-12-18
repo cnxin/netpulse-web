@@ -33,6 +33,19 @@ import {
   splitVlsm,
   summarizeIpv4Cidrs,
 } from '../src/utils/subnet.ts';
+import {
+  calcOpticalBudget,
+  dbmToMw,
+  diffConfigs,
+  formatConfig,
+  formatUnifiedDiff,
+  mwToDbm,
+  OPTICAL_MODULES,
+  parseConfig,
+  parseCron,
+} from '../src/utils/neteng.ts';
+import { CLI_VENDORS, VENDOR_CLI_ENTRIES } from '../src/data/vendorCli.ts';
+import { TOOL_MODULES, WEB_TOOLS } from '../src/data/tools.ts';
 
 describe('subnet math', () => {
   it('computes IPv4 CIDR, RFC 3021 /31, and /32', () => {
@@ -213,5 +226,70 @@ describe('local companion agent', () => {
       await new Promise((r) => target.close(r));
       await new Promise((r) => agent.close(r));
     }
+  });
+});
+
+describe('neteng offline helpers (v1.1.0)', () => {
+  it('computes LCS config diff with ignoreBlank/ignoreComments and unified format', () => {
+    const a = 'hostname SW1\n! old\n\ninterface Gi0/1\n description a\n';
+    const b = 'hostname SW1\n! new\ninterface Gi0/1\n description b\n switchport mode trunk\n';
+    const res = diffConfigs(a, b, { ignoreBlank: true, ignoreComments: true });
+    assert.equal(res.removed, 1);
+    assert.equal(res.added, 2);
+    assert.equal(res.unchanged, 2);
+    const uni = formatUnifiedDiff(res.lines);
+    assert.ok(uni.includes('- description a'));
+    assert.ok(uni.includes('+ description b'));
+    assert.ok(uni.includes('+ switchport mode trunk'));
+  });
+
+  it('parses Cron expressions and converts JSON/YAML/TOML', () => {
+    const base = new Date(2026, 11, 18, 10, 0, 0);
+    const daily = parseCron('@daily', 3, base);
+    assert.equal(daily.error, null);
+    assert.equal(daily.nextRuns.length, 3);
+    assert.equal(daily.nextRuns[0].getHours(), 0);
+    assert.equal(daily.nextRuns[0].getDate(), 19);
+
+    const step = parseCron('*/15 9-17 * * MON-FRI', 2, base);
+    assert.equal(step.error, null);
+    assert.equal(step.nextRuns[0].getMinutes(), 15);
+
+    assert.ok(parseCron('99 * * * *').error);
+
+    const data = parseConfig('{"name":"netpulse","port":5209,"enabled":true,"server":{"host":"0.0.0.0"}}', 'json');
+    const yaml = formatConfig(data, 'yaml');
+    const fromYaml = parseConfig(yaml, 'yaml');
+    assert.equal(fromYaml.port, 5209);
+    const toml = formatConfig(fromYaml, 'toml');
+    assert.ok(toml.includes('[server]'));
+    const fromToml = parseConfig(toml, 'toml');
+    assert.equal(fromToml.server.host, '0.0.0.0');
+  });
+
+  it('computes optical dBm/mW, budgets, and exposes 19 web tools / 30 CLI entries', () => {
+    assert.ok(Math.abs(dbmToMw(0) - 1) < 1e-6);
+    assert.ok(Math.abs(mwToDbm(10) - 10) < 1e-6);
+    assert.equal(
+      calcOpticalBudget({ txDbm: -2, rxSensitivityDbm: -14.4, rxOverloadDbm: 0.5, distanceKm: 5, attenuationDbPerKm: 0.35 }).status,
+      'ok',
+    );
+    assert.equal(
+      calcOpticalBudget({ txDbm: -5, rxSensitivityDbm: -14, rxOverloadDbm: 0.5, distanceKm: 18, attenuationDbPerKm: 0.35 }).status,
+      'warn',
+    );
+    assert.equal(
+      calcOpticalBudget({ txDbm: -5, rxSensitivityDbm: -14, rxOverloadDbm: 0.5, distanceKm: 40, attenuationDbPerKm: 0.35 }).status,
+      'fail',
+    );
+    assert.equal(
+      calcOpticalBudget({ txDbm: 3, rxSensitivityDbm: -24, rxOverloadDbm: -1, distanceKm: 0.1, attenuationDbPerKm: 0.25 }).status,
+      'overload',
+    );
+    assert.equal(OPTICAL_MODULES.length, 12);
+    assert.equal(CLI_VENDORS.length, 6);
+    assert.equal(VENDOR_CLI_ENTRIES.length, 30);
+    assert.equal(TOOL_MODULES.length, 5);
+    assert.equal(WEB_TOOLS.length, 19);
   });
 });

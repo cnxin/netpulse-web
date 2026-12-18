@@ -5,11 +5,14 @@ import {
   ArrowLeftRight,
   BadgeCheck,
   BookOpen,
+  Braces,
   Calculator,
   Check,
   CheckCircle2,
   Code2,
+  Columns3,
   Copy,
+  FileDiff,
   FileSearch,
   Gauge,
   Globe,
@@ -20,6 +23,7 @@ import {
   Regex,
   Rocket,
   ShieldCheck,
+  Sparkles,
   TriangleAlert,
   XCircle,
 } from 'lucide-react';
@@ -45,6 +49,10 @@ export const ToolGlyph: React.FC<{ id: string; size?: number }> = ({ id, size = 
     case 'subnet': return <Calculator {...p} />;
     case 'converter': return <ArrowLeftRight {...p} />;
     case 'bandwidth': return <Activity {...p} />;
+    case 'config-diff': return <FileDiff {...p} />;
+    case 'vendor-cli': return <Columns3 {...p} />;
+    case 'ops-calc': return <Braces {...p} />;
+    case 'optical': return <Sparkles {...p} />;
     default: return <Globe {...p} />;
   }
 };

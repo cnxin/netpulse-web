@@ -22,6 +22,7 @@ import {
   Radio,
   Regex,
   Rocket,
+  ShieldAlert,
   ShieldCheck,
   Sparkles,
   TriangleAlert,
@@ -50,6 +51,7 @@ export const ToolGlyph: React.FC<{ id: string; size?: number }> = ({ id, size = 
     case 'converter': return <ArrowLeftRight {...p} />;
     case 'bandwidth': return <Activity {...p} />;
     case 'config-diff': return <FileDiff {...p} />;
+    case 'config-lint': return <ShieldAlert {...p} />;
     case 'vendor-cli': return <Columns3 {...p} />;
     case 'ops-calc': return <Braces {...p} />;
     case 'optical': return <Sparkles {...p} />;

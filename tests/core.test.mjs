@@ -52,6 +52,8 @@ import {
   generatePatchAndRollback,
 } from '../src/utils/configDiff.ts';
 import { TOOL_MODULES, WEB_TOOLS } from '../src/data/tools.ts';
+import { analyzeConfig, formatLintHtml, formatLintMarkdown, SAMPLE_CISCO_CONFIG, SAMPLE_HUAWEI_CONFIG } from '../src/utils/configLint.ts';
+import { RECIPE_PRESETS, runRecipe } from '../src/utils/codecRecipe.ts';
 
 describe('subnet math', () => {
   it('computes IPv4 CIDR, RFC 3021 /31, and /32', () => {
@@ -314,6 +316,61 @@ describe('neteng offline helpers (v1.1.0)', () => {
     assert.ok(html.includes('&lt;script&gt;'));
     assert.ok(!html.includes('<script>x</script>'));
     assert.equal(TOOL_MODULES.length, 5);
-    assert.equal(WEB_TOOLS.length, 19);
+    assert.equal(WEB_TOOLS.length, 20);
+  });
+});
+
+describe('config lint & codec recipe (v1.3.0)', () => {
+  it('detects config risks, redacts secrets, escapes HTML, and scores clean config 100', () => {
+    const hw = analyzeConfig(SAMPLE_HUAWEI_CONFIG);
+    const ids = new Set(hw.findings.map((f) => f.ruleId));
+    assert.ok(ids.has('SEC-001') && ids.has('SEC-002') && ids.has('SEC-005') && ids.has('NET-003'));
+    const md = formatLintMarkdown(hw, true);
+    assert.ok(md.includes('<REDACTED>'));
+    assert.ok(!md.includes('FAKE_RW_TOKEN_EXAMPLE'));
+
+    const cisco = analyzeConfig(SAMPLE_CISCO_CONFIG + '\n! <script>x</script>\n');
+    assert.ok(cisco.findings.some((f) => f.ruleId === 'NET-001'));
+    const html = formatLintHtml(cisco, true);
+    assert.ok(!html.includes('FAKE_DEMO_PASS_0'));
+    assert.ok(!html.includes('<script>'));
+
+    const clean = [
+      'sysname DC1-SW01',
+      'undo telnet server enable',
+      'ntp-service unicast-server 10.0.0.123',
+      'info-center loghost 10.0.0.51',
+      'interface GigabitEthernet0/0/1',
+      ' description TO_CORE',
+      'user-interface vty 0 4',
+      ' acl 2000 inbound',
+      ' idle-timeout 15 0',
+      ' protocol inbound ssh',
+    ].join('\n');
+    const cleanRes = analyzeConfig(clean);
+    assert.equal(cleanRes.findings.length, 0);
+    assert.equal(cleanRes.score, 100);
+  });
+
+  it('runs codec recipe presets, gzip round-trip, and reports failing step index', async () => {
+    const r = await runRecipe('eyJhIjoxfQ%3D%3D', RECIPE_PRESETS[0].steps);
+    assert.equal(r.ok, true);
+    assert.ok(r.output.includes('"a": 1'));
+
+    const enc = await runRecipe('你好 NetPulse Web', [{ id: '1', op: 'gzip_enc', enabled: true, params: {} }]);
+    assert.equal(enc.ok, true);
+    const dec = await runRecipe(enc.output, [{ id: '2', op: 'gzip_dec', enabled: true, params: {} }]);
+    assert.equal(dec.ok, true);
+    assert.equal(dec.output, '你好 NetPulse Web');
+
+    const ips = await runRecipe('x 10.0.0.1 y 10.0.0.2 z 10.0.0.1', RECIPE_PRESETS[2].steps);
+    assert.equal(ips.output, '10.0.0.1\n10.0.0.2');
+
+    const bad = await runRecipe('oops', [
+      { id: '1', op: 'case_op', enabled: true, params: { mode: 'trim' } },
+      { id: '2', op: 'json_pretty', enabled: true, params: {} },
+    ]);
+    assert.equal(bad.ok, false);
+    assert.equal(bad.failedIndex, 1);
   });
 });

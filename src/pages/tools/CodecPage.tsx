@@ -25,6 +25,7 @@ import {
 } from '../../utils/crypto';
 import { relativeTimeZh } from '../../utils/format';
 import { Banner, CopyButton, Copyable, PageHeader, Pill } from '../../components/ui';
+import { CodecRecipePanel } from './CodecRecipePanel';
 
 export const CodecPage: React.FC = () => {
   const { route, navigate } = useApp();
@@ -172,7 +173,7 @@ export const CodecPage: React.FC = () => {
   return (
     <div className="stack">
       <PageHeader
-        title="编码与加密（10 合一）"
+        title="编码与加密（11 合一）"
         subtitle={currentMeta.subtitle}
         back
         badge={<Pill tone="ok">纯离线 · 零上传</Pill>}
@@ -509,6 +510,7 @@ export const CodecPage: React.FC = () => {
           </div>
         </div>
       )}
+      {activeTab === 'recipe' && <CodecRecipePanel />}
     </div>
   );
 };

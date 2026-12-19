@@ -22,6 +22,7 @@ const SubnetPage = lazy(() => import('./pages/tools/SubnetPage').then((m) => ({ 
 const ConverterPage = lazy(() => import('./pages/tools/ConverterPage').then((m) => ({ default: m.ConverterPage })));
 const BandwidthPage = lazy(() => import('./pages/tools/BandwidthPage').then((m) => ({ default: m.BandwidthPage })));
 const ConfigDiffPage = lazy(() => import('./pages/tools/ConfigDiffPage').then((m) => ({ default: m.ConfigDiffPage })));
+const ConfigLintPage = lazy(() => import('./pages/tools/ConfigLintPage').then((m) => ({ default: m.ConfigLintPage })));
 const VendorCliPage = lazy(() => import('./pages/tools/VendorCliPage').then((m) => ({ default: m.VendorCliPage })));
 const OpsCalcPage = lazy(() => import('./pages/tools/OpsCalcPage').then((m) => ({ default: m.OpsCalcPage })));
 const OpticalPage = lazy(() => import('./pages/tools/OpticalPage').then((m) => ({ default: m.OpticalPage })));
@@ -53,6 +54,7 @@ const RouterView: React.FC = () => {
         case 'converter': return <ConverterPage />;
         case 'bandwidth': return <BandwidthPage />;
         case 'config-diff': return <ConfigDiffPage />;
+        case 'config-lint': return <ConfigLintPage />;
         case 'vendor-cli': return <VendorCliPage />;
         case 'ops-calc': return <OpsCalcPage />;
         case 'optical': return <OpticalPage />;

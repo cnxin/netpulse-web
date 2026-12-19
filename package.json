@@ -1,7 +1,7 @@
 {
   "name": "netpulse-web",
   "private": true,
-  "version": "1.2.0",
+  "version": "1.3.0",
   "type": "module",
   "description": "NetPulse 轻量在线网络诊断与开发工具箱（纯静态 Web 版，支持访客本机直连与可选本机伴侣桥接）",
   "scripts": {

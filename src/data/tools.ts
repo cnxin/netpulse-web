@@ -1,7 +1,7 @@
 export const RELEASES_URL = 'https://github.com/cnxin/netpulse/releases/latest';
 export const REPO_URL = 'https://github.com/cnxin/netpulse';
-export const WEB_VERSION = 'v1.2.0';
-export const CLIENT_VERSION = 'v2.1.0';
+export const WEB_VERSION = 'v1.3.0';
+export const CLIENT_VERSION = 'v2.7.0';
 
 export type Tone = 'accent' | 'ok' | 'warn' | 'err' | 'violet';
 export type ModuleId = 'perf' | 'domain' | 'dev' | 'calc' | 'ops';
@@ -44,8 +44,8 @@ export const TOOL_MODULES: ToolModule[] = [
   { id: 'perf', title: '连通与测速', shortTitle: '连通测速', subtitle: '站点/AI 连通性测试与轻量公网测速', tone: 'ok' },
   { id: 'domain', title: '域名与站长', shortTitle: '域名站长', subtitle: 'DNS 多源 DoH 对比、IP 归属地、RDAP 与备案核验', tone: 'violet' },
   { id: 'dev', title: '开发与分析', shortTitle: '开发分析', subtitle: 'API 调试台、HAR 流量分析、正则测试、WebSocket 与速查', tone: 'accent' },
-  { id: 'calc', title: '计算与加密', shortTitle: '计算加密', subtitle: '纯离线编码加密 10 合一、子网掩码、IP/MAC 换算与带宽', tone: 'warn' },
-  { id: 'ops', title: '网工运维', shortTitle: '网工运维', subtitle: '专业配置对比 Diff、10 厂商 CLI 速查、Cron/配置换算与光功率预算', tone: 'violet' },
+  { id: 'calc', title: '计算与加密', shortTitle: '计算加密', subtitle: '纯离线编码加密 11 合一（含配方管道）、子网掩码、IP/MAC 换算与带宽', tone: 'warn' },
+  { id: 'ops', title: '网工运维', shortTitle: '网工运维', subtitle: '专业配置对比 Diff、配置安全体检 Lint、10 厂商 CLI 速查、Cron/配置换算与光功率', tone: 'violet' },
 ];
 
 export const WEB_TOOLS: WebToolMeta[] = [
@@ -174,13 +174,13 @@ export const WEB_TOOLS: WebToolMeta[] = [
     id: 'codec',
     title: '编码与加密',
     shortTitle: '编码加密',
-    subtitle: '哈希 / HMAC / AES / 时间戳 / UUID / Base64 / URL / Unicode / HTML / 进制 / JWT',
+    subtitle: '配方管道（CyberChef 风格）+ 哈希 / HMAC / AES / 时间戳 / UUID / Base64 / URL / 进制 / JWT',
     module: 'calc',
     tone: 'warn',
     mode: 'offline',
     modeLabel: '纯离线',
-    badge: '10合1',
-    keywords: ['codec', 'crypto', 'md5', 'sha256', 'hmac', 'aes', 'timestamp', 'uuid', 'base64', 'url', 'unicode', 'html', 'radix', 'jwt', 'punycode', '编码', '解码', '加密'],
+    badge: '11合1',
+    keywords: ['codec', 'crypto', 'recipe', 'pipeline', 'cyberchef', 'gzip', 'md5', 'sha256', 'hmac', 'aes', 'timestamp', 'uuid', 'base64', 'url', 'unicode', 'html', 'radix', 'jwt', 'punycode', '编码', '解码', '加密', '配方', '管道'],
   },
   {
     id: 'subnet',
@@ -226,6 +226,18 @@ export const WEB_TOOLS: WebToolMeta[] = [
     modeLabel: '纯离线',
     badge: '升级',
     keywords: ['diff', 'compare', 'config', 'patch', 'unified', 'switch', 'rollback', 'html', '对比', '配置', '变更', '割接', '回滚'],
+  },
+  {
+    id: 'config-lint',
+    title: '配置安全体检 Lint',
+    shortTitle: '配置体检',
+    subtitle: '纯离线扫描华为/华三/思科/锐捷配置 17 项基线（Telnet/默认 SNMP/弱口令/MTU 不一致/重复 IP），支持脱敏报告',
+    module: 'ops',
+    tone: 'err',
+    mode: 'offline',
+    modeLabel: '纯离线',
+    badge: '新',
+    keywords: ['lint', 'audit', 'batfish', 'security', 'config', 'telnet', 'snmp', 'vty', 'acl', 'mtu', '体检', '合规', '安全', '基线'],
   },
   {
     id: 'vendor-cli',
@@ -276,6 +288,7 @@ export const CODEC_TABS: CodecTabMeta[] = [
   { id: 'html', label: 'HTML 转义', subtitle: 'HTML 实体字符转义与反转义', keywords: ['html', 'entity', '转义'] },
   { id: 'radix', label: '进制转换', subtitle: '2 / 8 / 10 / 16 / 36 / 62 任意大整数互转', keywords: ['radix', 'hex', 'binary', 'base62', '进制'] },
   { id: 'jwt', label: 'JWT / Punycode', subtitle: '本地解析 JWT 令牌载荷与 RFC 3492 中文域名互转', keywords: ['jwt', 'punycode', 'idn', 'bearer'] },
+  { id: 'recipe', label: '配方管道', subtitle: 'CyberChef 风格多步骤串联：Base64 / URL / Hex / Gzip / JSON / 正则 / 哈希', keywords: ['recipe', 'pipeline', 'cyberchef', 'gzip', '配方', '管道'] },
 ];
 
 export const DESKTOP_ONLY_FEATURES: DesktopOnlyMeta[] = [

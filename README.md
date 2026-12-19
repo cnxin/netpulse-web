@@ -2,10 +2,10 @@
   <img src="public/icon.png" width="72" height="72" alt="NetPulse Web" />
 </p>
 
-<h1 align="center">NetPulse Web v1.3.0</h1>
+<h1 align="center">NetPulse Web v1.3.1</h1>
 
 <p align="center">
-  轻量在线网络诊断、开发与网工运维工具箱（纯静态 Web 版），与 <a href="https://github.com/cnxin/netpulse">NetPulse v2.7.0 跨平台客户端</a> 共享设计语言与浅/深双主题。<br />
+  轻量在线网络诊断、开发与网工运维工具箱（纯静态 Web 版），与 <a href="https://github.com/cnxin/netpulse">NetPulse v2.8.0 跨平台客户端</a> 共享设计语言与浅/深双主题。<br />
   内置 <strong>5 大模块 · 20 个工具 · 编码加密 11 合一</strong>；零服务器、秒开、离线工具数据完全保留在本地浏览器。<br />
   在线体验：<a href="https://cnxin.github.io/netpulse-web/">https://cnxin.github.io/netpulse-web/</a>
 </p>
@@ -64,3 +64,7 @@ node agent/netpulse-agent.mjs
 - **GitHub Pages**：推送到仓库 `main` 分支后，在仓库 `Settings → Pages → Source` 选择 **GitHub Actions**，自带的 `.github/workflows/deploy.yml` 会自动测试、构建并部署。
 - **Cloudflare Pages / Vercel**：导入仓库，构建命令填 `npm run build`，输出目录填 `dist`。
 - **Nginx / 任意静态托管**：将 `dist/` 目录直接上传即可。
+
+## 开源许可
+
+本项目采用 [MIT License](LICENSE) 开源许可。

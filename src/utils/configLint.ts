@@ -87,16 +87,63 @@ export function detectLintVendor(config: string): string {
 export function redactLintEvidence(line: string): string {
   let out = line.trim();
   out = out.replace(
-    /\b(password|passphrase|secret|pre-shared-key|key|cipher|hash)\s+(?:(simple|cipher|irreversible-cipher|hash|md5|sha256|0|5|7|8|9)\s+)?(\S+)/gi,
+    /\b(password|passphrase|secret|pre-shared-key|key-string|authentication-key|plain-text-password|key|cipher|hash)\s+(?:(simple|cipher|irreversible-cipher|hash|md5|sha256|0|4|5|7|8|9)\s+)?(\S+)/gi,
     (full, kw: string, mode: string | undefined, val: string) => {
       const vl = val.toLowerCase();
-      if (vl === 'encryption' || vl === 'type' || vl === 'control') return full;
+      if (vl === 'encryption' || vl === 'type' || vl === 'control' || vl === 'policy' || vl === 'aging' || vl === 'expire' || vl === 'min-length') return full;
       return mode ? `${kw} ${mode} <REDACTED>` : `${kw} <REDACTED>`;
     },
   );
   out = out.replace(/\b(snmp-agent\s+community\s+(?:read|write)\s+(?:(?:cipher|simple)\s+)?)(\S+)/gi, '$1<REDACTED>');
   out = out.replace(/\b(snmp-server\s+community\s+)(\S+)/gi, '$1<REDACTED>');
   return out;
+}
+
+const SAFE_PASSWORD_TOKENS = /^(?:cipher|irreversible-cipher|hash|md5|sha256|4|5|8|9|encryption|policy|aging|expire|control|level|min-length|type|lifetime|history)$/i;
+
+export function hasWeakOrPlaintextPassword(t: string): boolean {
+  // 1. VRP / Comware explicit `simple` plaintext
+  if (/\b(?:password|super\s+password(?:\s+level\s+\d+)?|set\s+authentication\s+password|pre-shared-key|authentication-mode|key)\s+simple\s+\S+/i.test(t)) {
+    return true;
+  }
+  if (/\bsnmp-agent\s+community\s+(?:read|write)\s+simple\s+\S+/i.test(t)) {
+    return true;
+  }
+  // 2. Explicit Type 0 (plaintext) or Type 7 (weak reversible Vigenere)
+  if (/\b(?:password|key-string|key)\s+(?:0|7)\s+\S+/i.test(t)) {
+    return true;
+  }
+  // 3. Cisco `enable password` (always weak/plaintext even without 0/7)
+  if (/^enable\s+password\s+(?:level\s+\d+\s+)?\S+/i.test(t)) {
+    return true;
+  }
+  // 4. `secret 0 <val>` or `secret <plaintext>` (without Cisco type 4/5/8/9 hash prefix or modular crypt $n$)
+  if (/\bsecret\s+0\s+\S+/i.test(t)) {
+    return true;
+  }
+  const secretMatch = /^(?:enable|username\s+\S+(?:\s+.*)?)\s+secret\s+(\S+)(?:\s+(\S+))?/i.exec(t);
+  if (secretMatch) {
+    const first = secretMatch[1];
+    const second = secretMatch[2] ?? '';
+    const isTypedHash = /^(?:4|5|8|9)$/.test(first) && second.length > 0;
+    const isModularCrypt = /^\$[145689]\$/.test(first);
+    if (!isTypedHash && !isModularCrypt) return true;
+  }
+  // 5. `username <user> ... password <plaintext>` (no 0/7/simple keyword, and not a safe hash/cipher keyword)
+  const userPwd = /^username\s+\S+(?:\s+.*)?\s+password\s+(\S+)/i.exec(t);
+  if (userPwd && !SAFE_PASSWORD_TOKENS.test(userPwd[1])) {
+    return true;
+  }
+  // 6. Standalone `password <plaintext>` inside line con/vty/aux blocks
+  const linePwd = /^password\s+(\S+)/i.exec(t);
+  if (linePwd && !SAFE_PASSWORD_TOKENS.test(linePwd[1])) {
+    return true;
+  }
+  // 7. Juniper explicit plain-text-password
+  if (/\bplain-text-password\s+\S+/i.test(t)) {
+    return true;
+  }
+  return false;
 }
 
 export function analyzeConfig(config: string, vendor = 'auto'): LintResult {
@@ -204,7 +251,7 @@ export function analyzeConfig(config: string, vendor = 'auto'): LintResult {
       });
     }
 
-    if (/\b(?:password\s+simple|super\s+password(?:\s+level\s+\d+)?\s+simple|set\s+authentication\s+password\s+simple|password\s+(?:0|7)\s+\S|enable\s+password\s+(?:(?:0|7)\s+)?\S|secret\s+0\s+\S|snmp-agent\s+community\s+(?:read|write)\s+simple)\b/i.test(t)) {
+    if (hasWeakOrPlaintextPassword(t)) {
       add({
         ruleId: 'SEC-002',
         title: '存在明文或弱可逆加密口令',

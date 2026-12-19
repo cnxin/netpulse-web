@@ -352,6 +352,45 @@ describe('config lint & codec recipe (v1.3.0)', () => {
     assert.equal(cleanRes.score, 100);
   });
 
+  it('catches all Cisco plaintext and Type 7 password variants without false positives on strong hashes (v1.3.1)', () => {
+    const baseCleanCisco = [
+      'hostname DC1-EDGE-01',
+      'service password-encryption',
+      'ntp server 10.0.0.123',
+      'logging host 10.0.0.51',
+      'line vty 0 4',
+      ' access-class MGMT_VTY in',
+      ' exec-timeout 15 0',
+      ' transport input ssh',
+    ];
+    const weakCases = [
+      'enable password FAKE_ENABLE_PASS',
+      'username ops privilege 15 password FAKE_PLAIN_USER_PASS',
+      'username ops privilege 15 secret FAKE_PLAIN_USER_SECRET',
+      'username ops privilege 15 password 7 0822455D0A16',
+      'enable secret FAKE_PLAIN_ENABLE_SECRET',
+      'username ops password 0 FAKE_TYPE0_PASS',
+    ];
+    for (const line of weakCases) {
+      const r = analyzeConfig([...baseCleanCisco, line].join('\n'), 'cisco');
+      assert.ok(r.findings.some((f) => f.ruleId === 'SEC-002'), `expected SEC-002 for: ${line}`);
+      assert.ok(r.score <= 80, `expected score <= 80 for: ${line}, got ${r.score}`);
+      const md = formatLintMarkdown(r, true);
+      assert.ok(md.includes('<REDACTED>'), `expected redacted output for: ${line}`);
+      assert.ok(!md.includes('FAKE_') && !md.includes('0822455D0A16'), `secret leaked in output for: ${line}`);
+    }
+
+    const safeHashedCisco = [
+      ...baseCleanCisco,
+      'enable secret 5 $1$mERr$hx5rVt7rPNoS4wqbXKX7m0',
+      'username ops privilege 15 secret 9 $9$exampleSalt$exampleHashValue',
+      'username ops2 algorithm-type scrypt secret 9 $9$salt2$hash2',
+    ].join('\n');
+    const safeRes = analyzeConfig(safeHashedCisco, 'cisco');
+    assert.equal(safeRes.findings.filter((f) => f.ruleId === 'SEC-002').length, 0);
+    assert.equal(safeRes.score, 100);
+  });
+
   it('runs codec recipe presets, gzip round-trip, and reports failing step index', async () => {
     const r = await runRecipe('eyJhIjoxfQ%3D%3D', RECIPE_PRESETS[0].steps);
     assert.equal(r.ok, true);

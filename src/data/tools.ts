@@ -1,7 +1,7 @@
 export const RELEASES_URL = 'https://github.com/cnxin/netpulse/releases/latest';
 export const REPO_URL = 'https://github.com/cnxin/netpulse';
 export const WEB_VERSION = 'v1.3.1';
-export const CLIENT_VERSION = 'v2.8.0';
+export const CLIENT_VERSION = 'v2.8.1';
 
 export type Tone = 'accent' | 'ok' | 'warn' | 'err' | 'violet';
 export type ModuleId = 'perf' | 'domain' | 'dev' | 'calc' | 'ops';

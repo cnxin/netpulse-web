@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Plus, RefreshCw, Send, Trash2 } from 'lucide-react';
 import { formatBytes, readStorage, writeStorage } from '../../utils/format';
+import { decodeFetchResponseText } from '../../utils/textEncoding';
 import { Banner, CopyButton, PageHeader, Pill } from '../../components/ui';
 
 interface KvRow {
@@ -99,7 +100,8 @@ export const ApiDebugPage: React.FC = () => {
         headers: builtHeaders,
         body: ['GET', 'HEAD'].includes(method) || !body.trim() ? undefined : body,
       });
-      const text = await res.text();
+      const decoded = await decodeFetchResponseText(res);
+      const text = decoded.text;
       const ms = Math.round(performance.now() - t0);
       let pretty = text;
       try {
@@ -113,7 +115,7 @@ export const ApiDebugPage: React.FC = () => {
         status: res.status,
         statusText: res.statusText,
         ms,
-        size: new TextEncoder().encode(text).length,
+        size: decoded.byteLength,
         headers: hdrs,
         body: text,
         pretty,

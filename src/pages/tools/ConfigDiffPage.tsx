@@ -9,6 +9,7 @@ import {
 } from '../../utils/configDiff';
 import { CopyButton, PageHeader, Pill, Banner } from '../../components/ui';
 import { useApp } from '../../context/AppContext';
+import { readFileTextSmart } from '../../utils/textEncoding';
 
 const SAMPLE_BEFORE = `# Last updated 2026-12-01 00:00:00
 sysname CORE-SW-01
@@ -98,20 +99,23 @@ export const ConfigDiffPage: React.FC = () => {
   const unified = useMemo(() => formatUnifiedRows(res.rows, beforeName, afterName), [res.rows, beforeName, afterName]);
   const drafts = useMemo(() => generatePatchAndRollback(res, draftVendor), [res, draftVendor]);
 
-  const loadFile = (file: File | undefined, isBefore: boolean) => {
+  const loadFile = async (file: File | undefined, isBefore: boolean) => {
     if (!file) return;
     if (file.size > 10 * 1024 * 1024) {
       toast('文件超过 10 MB 限制');
       return;
     }
-    const reader = new FileReader();
-    reader.onload = () => {
-      const txt = typeof reader.result === 'string' ? reader.result : '';
-      if (isBefore) { setBefore(txt); setBeforeName(file.name); }
-      else { setAfter(txt); setAfterName(file.name); }
+    try {
+      const decoded = await readFileTextSmart(file);
+      if (isBefore) { setBefore(decoded.text); setBeforeName(file.name); }
+      else { setAfter(decoded.text); setAfterName(file.name); }
       setExpandedFolds(new Set());
-    };
-    reader.readAsText(file);
+      if (decoded.isNonUtf8) {
+        toast(`已自动按 ${decoded.label} 编码载入 ${file.name}`);
+      }
+    } catch {
+      toast('读取文件失败');
+    }
   };
 
   const downloadHtml = () => {

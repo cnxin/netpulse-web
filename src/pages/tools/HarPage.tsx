@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Upload } from 'lucide-react';
 import { formatBytes } from '../../utils/format';
+import { readFileTextSmart } from '../../utils/textEncoding';
 import { Banner, PageHeader, Pill, StatBox } from '../../components/ui';
 
 interface HarEntry {
@@ -63,11 +64,14 @@ export const HarPage: React.FC = () => {
     }
   };
 
-  const onFile = (file: File | undefined) => {
+  const onFile = async (file: File | undefined) => {
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => parseHar(String(reader.result ?? ''));
-    reader.readAsText(file);
+    try {
+      const decoded = await readFileTextSmart(file);
+      parseHar(decoded.text);
+    } catch {
+      setError('读取 HAR 文件失败');
+    }
   };
 
   const summary = useMemo(() => {

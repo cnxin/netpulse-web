@@ -12,6 +12,7 @@ import {
 } from '../../utils/configLint';
 import { Banner, CopyButton, PageHeader, Pill } from '../../components/ui';
 import { useApp } from '../../context/AppContext';
+import { readFileTextSmart } from '../../utils/textEncoding';
 
 const SEVERITIES: LintSeverity[] = ['critical', 'high', 'medium', 'low'];
 
@@ -39,8 +40,9 @@ export const ConfigLintPage: React.FC = () => {
       toast('文件超过 2 MB 上限，未载入');
       return;
     }
-    setConfig(await file.text());
-    toast(`已载入 ${file.name}`);
+    const decoded = await readFileTextSmart(file);
+    setConfig(decoded.text);
+    toast(decoded.isNonUtf8 ? `已自动按 ${decoded.label} 编码载入 ${file.name}` : `已载入 ${file.name}`);
   };
 
   const downloadHtml = () => {

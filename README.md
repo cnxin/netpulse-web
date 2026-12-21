@@ -5,7 +5,7 @@
 <h1 align="center">NetPulse Web v1.3.1</h1>
 
 <p align="center">
-  轻量在线网络诊断、开发与网工运维工具箱（纯静态 Web 版），与 <a href="https://github.com/cnxin/netpulse">NetPulse v2.8.1 跨平台客户端</a> 共享设计语言与浅/深双主题。<br />
+  轻量在线网络诊断、开发与网工运维工具箱（纯静态 Web 版），与 <a href="https://github.com/cnxin/netpulse">NetPulse v2.9.0 跨平台客户端</a> 共享设计语言与浅/深双主题。<br />
   内置 <strong>5 大模块 · 20 个工具 · 编码加密 11 合一</strong>；零服务器、秒开、离线工具数据完全保留在本地浏览器。<br />
   在线体验：<a href="https://cnxin.github.io/netpulse-web/">https://cnxin.github.io/netpulse-web/</a>
 </p>

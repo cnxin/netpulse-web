@@ -1,5 +1,8 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { WEB_TOOLS, type WebToolMeta } from '../data/tools';
 import { readStorage, writeStorage } from '../utils/format';
+
+const SEEN_TOOL_BADGES_KEY = 'np_web_seen_tool_badges';
 
 export type ThemeMode = 'light' | 'dark';
 export type ViewMode = 'card' | 'grid' | 'list';
@@ -24,6 +27,8 @@ interface AppContextValue {
   toastMsg: string | null;
   paletteOpen: boolean;
   setPaletteOpen: (open: boolean) => void;
+  hasUnseenToolBadge: (tool: WebToolMeta) => boolean;
+  markToolBadgeSeen: (toolId: string) => void;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -56,6 +61,33 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [historyStack, setHistoryStack] = useState<string[]>([]);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [seenToolBadges, setSeenToolBadges] = useState<Record<string, string>>(() =>
+    readStorage<Record<string, string>>(SEEN_TOOL_BADGES_KEY, {}),
+  );
+
+  const hasUnseenToolBadge = useCallback(
+    (tool: WebToolMeta) => Boolean(tool.badgeRev && seenToolBadges[tool.id] !== tool.badgeRev),
+    [seenToolBadges],
+  );
+
+  const markToolBadgeSeen = useCallback((toolId: string) => {
+    const meta = WEB_TOOLS.find((t) => t.id === toolId);
+    if (!meta?.badgeRev) return;
+    const rev = meta.badgeRev;
+    setSeenToolBadges((prev) => {
+      if (prev[toolId] === rev) return prev;
+      const next = { ...prev, [toolId]: rev };
+      writeStorage(SEEN_TOOL_BADGES_KEY, next);
+      return next;
+    });
+  }, []);
+
+  useEffect(() => {
+    if (route.path.startsWith('/tools/')) {
+      const toolId = route.path.slice('/tools/'.length).split('/')[0];
+      if (toolId) markToolBadgeSeen(toolId);
+    }
+  }, [route.path, markToolBadgeSeen]);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -161,6 +193,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         toastMsg,
         paletteOpen,
         setPaletteOpen,
+        hasUnseenToolBadge,
+        markToolBadgeSeen,
       }}
     >
       {children}

@@ -1,7 +1,7 @@
 export const RELEASES_URL = 'https://github.com/cnxin/netpulse/releases/latest';
 export const REPO_URL = 'https://github.com/cnxin/netpulse';
 export const WEB_VERSION = 'v1.3.1';
-export const CLIENT_VERSION = 'v2.9.4';
+export const CLIENT_VERSION = 'v2.9.5';
 
 export type Tone = 'accent' | 'ok' | 'warn' | 'err' | 'violet';
 export type ModuleId = 'perf' | 'domain' | 'dev' | 'calc' | 'ops';
@@ -23,7 +23,8 @@ export interface WebToolMeta {
   tone: Tone;
   mode: 'offline' | 'browser' | 'hybrid';
   modeLabel: string;
-  badge?: string;
+  /** Optional revision tag for recently added/upgraded tools; rendered as a dismissible dot. */
+  badgeRev?: string;
   keywords: string[];
 }
 
@@ -179,7 +180,6 @@ export const WEB_TOOLS: WebToolMeta[] = [
     tone: 'warn',
     mode: 'offline',
     modeLabel: '纯离线',
-    badge: '11合1',
     keywords: ['codec', 'crypto', 'recipe', 'pipeline', 'cyberchef', 'gzip', 'md5', 'sha256', 'hmac', 'aes', 'timestamp', 'uuid', 'base64', 'url', 'unicode', 'html', 'radix', 'jwt', 'punycode', '编码', '解码', '加密', '配方', '管道'],
   },
   {
@@ -224,7 +224,7 @@ export const WEB_TOOLS: WebToolMeta[] = [
     tone: 'ok',
     mode: 'offline',
     modeLabel: '纯离线',
-    badge: '升级',
+    badgeRev: '2.9.5',
     keywords: ['diff', 'compare', 'config', 'patch', 'unified', 'switch', 'rollback', 'html', '对比', '配置', '变更', '割接', '回滚'],
   },
   {
@@ -236,7 +236,7 @@ export const WEB_TOOLS: WebToolMeta[] = [
     tone: 'err',
     mode: 'offline',
     modeLabel: '纯离线',
-    badge: '新',
+    badgeRev: '2.9.5',
     keywords: ['lint', 'audit', 'batfish', 'security', 'config', 'telnet', 'snmp', 'vty', 'acl', 'mtu', '体检', '合规', '安全', '基线'],
   },
   {
@@ -248,7 +248,6 @@ export const WEB_TOOLS: WebToolMeta[] = [
     tone: 'violet',
     mode: 'offline',
     modeLabel: '纯离线',
-    badge: '新',
     keywords: ['cli', 'cisco', 'huawei', 'h3c', 'ruijie', 'juniper', 'linux', 'vlan', 'bgp', 'ospf', 'lldp', '思科', '华为', '华三', '锐捷', '交换机', '命令', '速查'],
   },
   {
@@ -260,7 +259,6 @@ export const WEB_TOOLS: WebToolMeta[] = [
     tone: 'warn',
     mode: 'offline',
     modeLabel: '纯离线',
-    badge: '新',
     keywords: ['cron', 'crontab', 'schedule', 'json', 'yaml', 'yml', 'toml', '定时', '计划任务', '配置转换'],
   },
   {
@@ -272,7 +270,6 @@ export const WEB_TOOLS: WebToolMeta[] = [
     tone: 'accent',
     mode: 'offline',
     modeLabel: '纯离线',
-    badge: '新',
     keywords: ['optical', 'sfp', 'qsfp', 'dbm', 'mw', 'fiber', 'tx', 'rx', '光模块', '光功率', '光纤', '衰耗'],
   },
 ];

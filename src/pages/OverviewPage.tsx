@@ -167,7 +167,7 @@ export const OverviewPage: React.FC = () => {
               <span className={`tool-icon ${t.tone}`}>
                 <ToolGlyph id={t.id} size={18} />
               </span>
-              <Pill tone={t.mode === 'offline' ? 'ok' : 'neutral'} sq>{t.badge ?? t.modeLabel}</Pill>
+              <Pill tone={t.mode === 'offline' ? 'ok' : 'neutral'} sq>{t.modeLabel}</Pill>
             </div>
             <div className="tool-card-title">{t.title}</div>
             <div className="tool-card-sub">{t.subtitle}</div>

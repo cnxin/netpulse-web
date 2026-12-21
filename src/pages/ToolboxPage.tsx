@@ -1,13 +1,15 @@
 import React, { useMemo, useState } from 'react';
 import { ChevronRight, Grid2x2, LayoutGrid, List, Search } from 'lucide-react';
-import { TOOL_MODULES, WEB_TOOLS, type ModuleId } from '../data/tools';
+import { TOOL_MODULES, WEB_TOOLS, type ModuleId, type WebToolMeta } from '../data/tools';
 import { useApp } from '../context/AppContext';
 import { PageHeader, Pill, ToolGlyph } from '../components/ui';
 
 export const ToolboxPage: React.FC = () => {
-  const { route, navigate, viewMode, setViewMode } = useApp();
+  const { route, navigate, viewMode, setViewMode, hasUnseenToolBadge, markToolBadgeSeen } = useApp();
   const [kw, setKw] = useState('');
   const activeMod = (route.moduleFilter as ModuleId | undefined) || 'all';
+
+  const hasDot = (t: WebToolMeta) => hasUnseenToolBadge(t);
 
   const filtered = useMemo(() => {
     const low = kw.trim().toLowerCase();
@@ -29,9 +31,10 @@ export const ToolboxPage: React.FC = () => {
       .filter((g) => g.items.length > 0);
   }, [activeMod, filtered]);
 
-  const openTool = (e: React.MouseEvent, id: string) => {
+  const openTool = (e: React.MouseEvent, t: WebToolMeta) => {
     e.preventDefault();
-    navigate(`/tools/${id}`);
+    markToolBadgeSeen(t.id);
+    navigate(`/tools/${t.id}`);
   };
 
   return (
@@ -105,12 +108,13 @@ export const ToolboxPage: React.FC = () => {
             {viewMode === 'card' && (
               <div className="grid-4">
                 {items.map((t) => (
-                  <a key={t.id} href={`#/tools/${t.id}`} className="tool-card" onClick={(e) => openTool(e, t.id)}>
+                  <a key={t.id} href={`#/tools/${t.id}`} className="tool-card" onClick={(e) => openTool(e, t)}>
+                    {hasDot(t) && <span className="tool-update-dot" title="近期已升级（点击进入后消除）" aria-label="近期已升级" />}
                     <div className="row" style={{ justifyContent: 'space-between' }}>
                       <span className={`tool-icon ${t.tone}`}>
                         <ToolGlyph id={t.id} size={18} />
                       </span>
-                      <Pill tone={t.mode === 'offline' ? 'ok' : 'neutral'} sq>{t.badge ?? t.modeLabel}</Pill>
+                      <Pill tone={t.mode === 'offline' ? 'ok' : 'neutral'} sq>{t.modeLabel}</Pill>
                     </div>
                     <div className="tool-card-title">{t.title}</div>
                     <div className="tool-card-sub">{t.subtitle}</div>
@@ -122,7 +126,8 @@ export const ToolboxPage: React.FC = () => {
             {viewMode === 'grid' && (
               <div className="tool-grid">
                 {items.map((t) => (
-                  <a key={t.id} href={`#/tools/${t.id}`} className="tool-grid-tile" onClick={(e) => openTool(e, t.id)}>
+                  <a key={t.id} href={`#/tools/${t.id}`} className="tool-grid-tile" onClick={(e) => openTool(e, t)}>
+                    {hasDot(t) && <span className="tool-update-dot" title="近期已升级（点击进入后消除）" aria-label="近期已升级" />}
                     <span className={`tool-icon ${t.tone}`} style={{ width: 40, height: 40, borderRadius: 12 }}>
                       <ToolGlyph id={t.id} size={20} />
                     </span>
@@ -135,12 +140,15 @@ export const ToolboxPage: React.FC = () => {
             {viewMode === 'list' && (
               <div className="tool-list">
                 {items.map((t) => (
-                  <a key={t.id} href={`#/tools/${t.id}`} className="tool-list-row" onClick={(e) => openTool(e, t.id)}>
+                  <a key={t.id} href={`#/tools/${t.id}`} className="tool-list-row" onClick={(e) => openTool(e, t)}>
                     <span className={`tool-icon ${t.tone}`}>
                       <ToolGlyph id={t.id} size={18} />
                     </span>
                     <div className="flex-1">
-                      <div className="tool-card-title">{t.title}</div>
+                      <div className="tool-card-title">
+                        <span>{t.title}</span>
+                        {hasDot(t) && <span className="tool-update-dot-inline" title="近期已升级（点击进入后消除）" aria-label="近期已升级" />}
+                      </div>
                       <div className="tool-card-sub">{t.subtitle}</div>
                     </div>
                     <Pill tone={t.mode === 'offline' ? 'ok' : 'neutral'} sq>{t.modeLabel}</Pill>

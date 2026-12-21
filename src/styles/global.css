@@ -837,6 +837,7 @@ table.np-table tr:hover td {
 }
 
 .tool-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -874,6 +875,7 @@ table.np-table tr:hover td {
   gap: 10px;
 }
 .tool-grid-tile {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -893,6 +895,27 @@ table.np-table tr:hover td {
   border-color: var(--accent-border);
   background: var(--row-hl);
   text-decoration: none;
+}
+
+.tool-update-dot {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: var(--accent);
+  border: 1.5px solid var(--surface);
+  pointer-events: none;
+}
+
+.tool-update-dot-inline {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--accent);
+  flex-shrink: 0;
 }
 
 .tool-list {

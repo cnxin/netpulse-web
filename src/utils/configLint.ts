@@ -19,6 +19,10 @@ export const LINT_VENDORS: Array<{ id: string; label: string }> = [
   { id: 'cisco', label: '思科 IOS / NX-OS' },
   { id: 'ruijie', label: '锐捷 RGOS' },
   { id: 'juniper', label: 'Juniper Junos' },
+  { id: 'huawei_usg', label: '华为 USG 防火墙' },
+  { id: 'h3c_secpath', label: '华三 SecPath 防火墙' },
+  { id: 'hillstone', label: '山石 StoneOS 防火墙' },
+  { id: 'sangfor', label: '深信服 AF 防火墙' },
 ];
 
 export function lintVendorLabel(id: string): string {
@@ -67,14 +71,21 @@ const DEFAULT_HOSTS = new Set(['huawei', 'h3c', 'quidway', 'switch', 'router', '
 
 export function detectLintVendor(config: string): string {
   const lower = config.toLowerCase();
-  const s: Record<string, number> = { huawei: 0, h3c: 0, cisco: 0, ruijie: 0, juniper: 0 };
-  if (lower.includes('sysname ')) { s.huawei += 2; s.h3c += 2; }
-  if (lower.includes('undo ')) { s.huawei += 2; s.h3c += 2; }
+  const s: Record<string, number> = {
+    huawei: 0, h3c: 0, cisco: 0, ruijie: 0, juniper: 0,
+    huawei_usg: 0, h3c_secpath: 0, hillstone: 0, sangfor: 0,
+  };
+  if (lower.includes('sysname ')) { s.huawei += 2; s.h3c += 2; s.huawei_usg += 1; s.h3c_secpath += 1; }
+  if (lower.includes('undo ')) { s.huawei += 2; s.h3c += 2; s.huawei_usg += 1; s.h3c_secpath += 1; }
   if (lower.includes('vlan batch') || lower.includes('eth-trunk') || lower.includes('vlanif') || lower.includes('stelnet')) s.huawei += 3;
   if (lower.includes('comware') || lower.includes('bridge-aggregation') || lower.includes('vlan-interface') || (lower.includes('line vty') && lower.includes('sysname'))) s.h3c += 3;
   if (lower.includes('ruijie') || lower.includes('rgos') || lower.includes('aggregateport')) s.ruijie += 4;
   if (lower.includes('hostname ') || lower.includes('switchport ') || lower.includes('service password-encryption') || lower.includes('snmp-server ')) s.cisco += 3;
   if (lower.includes('set system ') || lower.includes('set interfaces ') || lower.includes('set security ')) s.juniper += 5;
+  if (lower.includes('firewall zone ') || lower.includes('service-manage ') || lower.includes('usg') || (lower.includes('security-policy') && lower.includes('rule name '))) s.huawei_usg += 6;
+  if (lower.includes('secpath') || lower.includes('security-zone name ') || lower.includes('security-policy ip') || lower.includes('zone-pair security')) s.h3c_secpath += 6;
+  if (lower.includes('stoneos') || lower.includes('sg-6000') || lower.includes('ip vrouter') || (lower.includes('rule id ') && (lower.includes('src-zone ') || lower.includes('dst-zone ')))) s.hillstone += 7;
+  if (lower.includes('sangfor') || lower.includes('af-') || lower.includes('security-rule ')) s.sangfor += 6;
 
   let best = 'generic';
   let bestVal = 0;
@@ -151,7 +162,8 @@ export function analyzeConfig(config: string, vendor = 'auto'): LintResult {
   const rawLines = normalized.split('\n');
   const detectedVendor = detectLintVendor(normalized);
   const effectiveVendor = vendor === 'auto' ? detectedVendor : vendor;
-  const vrp = effectiveVendor === 'huawei' || effectiveVendor === 'h3c';
+  const vrp = effectiveVendor === 'huawei' || effectiveVendor === 'h3c' || effectiveVendor === 'huawei_usg' || effectiveVendor === 'h3c_secpath';
+  const isFw = effectiveVendor === 'huawei_usg' || effectiveVendor === 'h3c_secpath' || effectiveVendor === 'hillstone' || effectiveVendor === 'sangfor';
   const isJuniper = effectiveVendor === 'juniper';
 
   const activeLines: CfgLine[] = [];
@@ -414,6 +426,130 @@ export function analyzeConfig(config: string, vendor = 'auto'): LintResult {
     if (!hasSyslog) {
       add({ ruleId: 'OPS-002', title: '未检测到远端 Syslog 日志主机', severity: 'medium', category: '审计与时钟', description: '设备重启后本地日志可能丢失，建议推送至集中式 Syslog。', remediation: isJuniper ? 'set system syslog host 10.0.0.51 any warning' : (vrp ? 'info-center loghost 10.0.0.51' : 'logging host 10.0.0.51') });
     }
+  }
+
+  // Firewall baseline checks (FW-001 / FW-002 / FW-003)
+  const untrustIfaces = new Set<string>();
+  for (const block of blocks) {
+    const hdrLow = block.header.trimmed.toLowerCase();
+    if (/^(?:firewall\s+zone\s+untrust|security-zone\s+name\s+untrust)\b/.test(hdrLow)) {
+      for (const bl of block.body) {
+        const m = /^(?:add\s+interface|import\s+interface)\s+(\S+)/i.exec(bl.trimmed);
+        if (m) untrustIfaces.add(m[1].toLowerCase());
+      }
+    }
+  }
+
+  for (const block of blocks) {
+    const hdr = block.header.trimmed;
+    if (!hdr.toLowerCase().startsWith('interface ')) continue;
+    if (block.body.some((l) => l.trimmed.toLowerCase() === 'shutdown')) continue;
+    const ifaceName = hdr.replace(/^interface\s+/i, '').trim().toLowerCase();
+    const inUntrust = untrustIfaces.has(ifaceName) || block.body.some((l) => /^zone\s+untrust\b/i.test(l.trimmed));
+    for (const bl of block.body) {
+      const lt = bl.trimmed;
+      if (NEGATE_RE.test(lt)) continue;
+      const m = /^(?:service-manage\s+(all|http|telnet|snmp)\s+permit|manage\s+(all|http|telnet|snmp))\b/i.exec(lt);
+      if (m) {
+        const svc = (m[1] ?? m[2] ?? 'manage').toUpperCase();
+        add({
+          ruleId: 'FW-002',
+          title: inUntrust ? `非信任区接口开放管理服务 (${svc})` : `防火墙接口开放高危/明文管理服务 (${svc})`,
+          severity: inUntrust || svc === 'ALL' ? 'critical' : 'high',
+          category: '管理面安全',
+          description: inUntrust
+            ? `接口属于 untrust 非信任域却放行了 ${svc} 管理访问，极易遭受公网扫描与暴力破解。`
+            : `接口开启了 ${svc} 管理服务（明文或全协议放行），建议仅在带外管理口开放受控 HTTPS / SSH。`,
+          remediation: effectiveVendor === 'hillstone'
+            ? `no manage ${svc.toLowerCase()}（仅保留受控 HTTPS/SSH）`
+            : `undo service-manage ${svc.toLowerCase()} permit（仅保留受控 HTTPS/SSH）`,
+          lineNumber: bl.num,
+          section: hdr,
+          evidence: lt,
+        });
+      }
+    }
+  }
+
+  const fwRules: Array<{ name: string; line: number; lines: CfgLine[] }> = [];
+  for (const block of blocks) {
+    const hdr = block.header.trimmed;
+    const hdrLow = hdr.toLowerCase();
+    if (/^(?:rule\s+id\s+\S+|security-rule\s+\S+)\b/.test(hdrLow)) {
+      fwRules.push({ name: hdr, line: block.header.num, lines: block.body });
+    } else if (hdrLow.startsWith('security-policy')) {
+      let curRule: string | null = null;
+      let curLine = block.header.num;
+      let curLines: CfgLine[] = [];
+      const flush = () => { if (curRule) fwRules.push({ name: curRule, line: curLine, lines: curLines }); };
+      for (const bl of block.body) {
+        const lt = bl.trimmed;
+        if (/^rule\s+(?:name\s+\S+|\d+(?:\s+name\s+\S+)?)/i.test(lt)) {
+          flush();
+          curRule = lt;
+          curLine = bl.num;
+          curLines = [];
+        } else if (curRule) {
+          curLines.push(bl);
+        }
+      }
+      flush();
+    }
+  }
+
+  const unloggedPermits: string[] = [];
+  let firstUnloggedLine: number | undefined;
+  for (const rule of fwRules) {
+    const nonNeg = rule.lines.filter((l) => !NEGATE_RE.test(l.trimmed));
+    if (nonNeg.some((l) => /^(?:disable|status\s+disable|enable\s+false)\b/i.test(l.trimmed))) continue;
+    if (!nonNeg.some((l) => /^(?:action\s+(?:permit|pass|allow)|permit\b)/i.test(l.trimmed))) continue;
+
+    const hasNonAny = (re: RegExp) => {
+      const m = nonNeg.filter((l) => re.test(l.trimmed));
+      return m.length > 0 && m.some((l) => !/\bany\b|\ball\b|0\.0\.0\.0\/0/i.test(l.trimmed));
+    };
+    const hasSrc = hasNonAny(/^(?:source-address|source-ip|src-addr|src-ip)\b/i);
+    const hasDst = hasNonAny(/^(?:destination-address|destination-ip|dst-addr|dst-ip)\b/i);
+    const hasSvc = hasNonAny(/^(?:service|application)\b/i);
+    const hasZone = hasNonAny(/^(?:source-zone|destination-zone|src-zone|dst-zone)\b/i);
+    const anyZone = nonNeg.some((l) => /^(?:source-zone|destination-zone|src-zone|dst-zone)\s+any\b/i.test(l.trimmed));
+
+    if (!hasSrc && !hasDst && !hasSvc && (!hasZone || anyZone || nonNeg.some((l) => /\bany\b/i.test(l.trimmed)))) {
+      add({
+        ruleId: 'FW-001',
+        title: `防火墙存在全放行安全策略 (${rule.name})`,
+        severity: 'critical',
+        category: '防火墙策略',
+        description: `安全策略「${rule.name}」放行且未限制源/目的地址与服务（any → any），违背最小权限原则。`,
+        remediation: '按业务矩阵收敛 source-address / destination-address / service，禁止全放行策略长期驻留。',
+        lineNumber: rule.line,
+        section: rule.name,
+        evidence: `${rule.name} (${nonNeg.map((e) => e.trimmed).slice(0, 4).join('; ')})`,
+      });
+    }
+
+    const hasLog = nonNeg.some((l) => /\b(?:logging|log\s+session|session\s+logging|log\s+enable)\b/i.test(l.trimmed));
+    if (!hasLog && isFw) {
+      unloggedPermits.push(rule.name);
+      firstUnloggedLine ??= rule.line;
+    }
+  }
+
+  if (unloggedPermits.length > 0) {
+    const preview = unloggedPermits.slice(0, 4).join('、');
+    const more = unloggedPermits.length > 4 ? ` 等 ${unloggedPermits.length} 条` : '';
+    add({
+      ruleId: 'FW-003',
+      title: `防火墙放行策略未开启会话日志（${preview}${more}）`,
+      severity: 'medium',
+      category: '防火墙审计',
+      description: `检测到 ${unloggedPermits.length} 条放行策略未启用会话日志记录，发生异常外联时难以溯源。`,
+      remediation: effectiveVendor === 'hillstone'
+        ? '在关键放行策略下启用：log session-start 与 log session-end'
+        : (effectiveVendor === 'h3c_secpath' ? '在关键放行策略下启用：logging enable' : '在关键放行策略下启用：session logging enable'),
+      lineNumber: firstUnloggedLine,
+      evidence: `${preview}${more}`,
+    });
   }
 
   findings.sort((a, b) => (LINT_SEVERITY_META[a.severity].order - LINT_SEVERITY_META[b.severity].order) || ((a.lineNumber ?? 1e9) - (b.lineNumber ?? 1e9)));

@@ -69,7 +69,7 @@ export const ConfigLintPage: React.FC = () => {
     <div className="stack">
       <PageHeader
         title="配置安全体检 Lint"
-        subtitle="纯浏览器离线扫描 17 项安全与规范基线（配置绝不上传服务器，默认脱敏口令）"
+        subtitle="纯浏览器离线扫描 20 项安全与规范基线（含国产防火墙策略规则，配置绝不上传服务器，默认脱敏口令）"
         badge={<Pill tone="ok">纯离线</Pill>}
         back
         actions={

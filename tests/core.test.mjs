@@ -412,4 +412,31 @@ describe('config lint & codec recipe (v1.3.0)', () => {
     assert.equal(bad.ok, false);
     assert.equal(bad.failedIndex, 1);
   });
+
+  it('detects domestic firewall vendors and triggers FW-001/FW-002/FW-003 rules', () => {
+    const usgCfg = [
+      'sysname FW-EDGE-01',
+      'firewall zone untrust',
+      ' add interface GigabitEthernet1/0/1',
+      'interface GigabitEthernet1/0/1',
+      ' description WAN',
+      ' service-manage http permit',
+      'security-policy',
+      ' rule name ALLOW_ALL_TEMP',
+      '  source-zone any',
+      '  destination-zone any',
+      '  action permit',
+      ' rule name DISABLED_ANY',
+      '  disable',
+      '  source-zone any',
+      '  action permit',
+      'ntp-service unicast-server 10.0.0.123',
+      'info-center loghost 10.0.0.51',
+    ].join('\n');
+    const res = analyzeConfig(usgCfg);
+    assert.equal(res.detectedVendor, 'huawei_usg');
+    const ids = new Set(res.findings.map((f) => f.ruleId));
+    assert.ok(ids.has('FW-001') && ids.has('FW-002') && ids.has('FW-003'));
+    assert.equal(res.findings.filter((f) => f.ruleId === 'FW-001').length, 1);
+  });
 });

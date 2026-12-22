@@ -1,7 +1,7 @@
 export const RELEASES_URL = 'https://github.com/cnxin/netpulse/releases/latest';
 export const REPO_URL = 'https://github.com/cnxin/netpulse';
-export const WEB_VERSION = 'v1.3.1';
-export const CLIENT_VERSION = 'v2.10.1';
+export const WEB_VERSION = 'v1.4.0';
+export const CLIENT_VERSION = 'v2.11.0';
 
 export type Tone = 'accent' | 'ok' | 'warn' | 'err' | 'violet';
 export type ModuleId = 'perf' | 'domain' | 'dev' | 'calc' | 'ops';
@@ -231,7 +231,7 @@ export const WEB_TOOLS: WebToolMeta[] = [
     id: 'config-lint',
     title: '配置安全体检 Lint',
     shortTitle: '配置体检',
-    subtitle: '纯离线扫描华为/华三/思科/锐捷配置 17 项基线（Telnet/默认 SNMP/弱口令/MTU 不一致/重复 IP），支持脱敏报告',
+    subtitle: '纯离线扫描华为/华三/思科/锐捷/国产防火墙配置 20 项基线（含全放行策略/管理口暴露/弱口令/重复 IP），支持脱敏报告',
     module: 'ops',
     tone: 'err',
     mode: 'offline',

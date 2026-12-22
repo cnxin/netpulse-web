@@ -2,10 +2,10 @@
   <img src="public/icon.png" width="72" height="72" alt="NetPulse Web" />
 </p>
 
-<h1 align="center">NetPulse Web v1.3.1</h1>
+<h1 align="center">NetPulse Web v1.4.0</h1>
 
 <p align="center">
-  轻量在线网络诊断、开发与网工运维工具箱（纯静态 Web 版），与 <a href="https://github.com/cnxin/netpulse">NetPulse v2.10.1 跨平台客户端</a> 共享设计语言与浅/深双主题。<br />
+  轻量在线网络诊断、开发与网工运维工具箱（纯静态 Web 版），与 <a href="https://github.com/cnxin/netpulse">NetPulse v2.11.0 跨平台客户端</a> 共享设计语言与浅/深双主题。<br />
   内置 <strong>5 大模块 · 20 个工具 · 编码加密 11 合一</strong>；零服务器、秒开、离线工具数据完全保留在本地浏览器。<br />
   在线体验：<a href="https://cnxin.github.io/netpulse-web/">https://cnxin.github.io/netpulse-web/</a>
 </p>
@@ -33,7 +33,7 @@
 - **域名与站长 (4)**：DNS 多源 DoH 对比（阿里 / 腾讯 / Cloudflare / Google）、IP 归属地与 ASN 批量查询、RDAP 域名查询（含 EPP 中文释义）、ICP 备案查询（公开接口 / 自定义模板 + 官方直达）。
 - **开发与分析 (5)**：API 调试台（CORS 直连、Params/Headers/Body/Auth、历史、cURL 导出）、HAR 流量分析（纯本地）、正则测试器（三色高亮/捕获组/替换/模板）、WebSocket 调试（UTF-8/Hex）、端口与协议速查。
 - **计算与加密 (4 · 纯离线 · v1.3.0 升级)**：编码与加密 **11 合一**（新增 **CyberChef 风格配方管道**：18 个离线算子自由串联、原生 Gzip 4 MB 安全上限、5 套预设与本地保存；加上 MD5/SHA/HMAC、Web Crypto AES-GCM/CBC、时间戳、UUID/随机密钥、Base64/URL、URL/Query、Unicode、HTML、任意大整数进制 2–62、JWT/Punycode）、子网掩码（IPv4/IPv6 CIDR、32 位二进制条、VLSM、聚合、EUI-64）、IP/MAC 换算（含离线 OUI 厂商库）、带宽与 MTU 计算。
-- **网工运维 (5 · 纯离线 · v1.3.0 升级)**：**配置安全体检 Lint（新 · 17 项基线离线扫描华为/华三/思科/锐捷/Juniper 配置、默认脱敏口令、Markdown/HTML 报告）**、专业配置对比 Diff（打开本地文件、并排/统一视图、行内词级高亮、缩进块父级保留、智能去噪、回滚草案与离线 HTML 审计报告）、多厂商 CLI 速查（10 大厂商 156 条命令对照，含华为 USG / 华三 SecPath / 山石 StoneOS / 深信服 AF，支持参数填槽、分级筛选、收藏与自定义）、Cron 与配置转换（5 段 Cron 中文解析与未来 10 次触发时间，JSON / YAML / TOML 互转）、光功率与链路预算（dBm / mW 互转、光衰余量评估与 12 款常见光模块参考表）。
+- **网工运维 (5 · 纯离线 · v1.4.0 升级)**：**配置安全体检 Lint（20 项基线 · 覆盖华为/华三/思科/锐捷/Juniper 及华为 USG/华三 SecPath/山石/深信服国产防火墙、默认脱敏口令、Markdown/HTML 报告）**、专业配置对比 Diff（打开本地文件、并排/统一视图、行内词级高亮、缩进块父级保留、智能去噪、回滚草案与离线 HTML 审计报告）、多厂商 CLI 速查（10 大厂商 156 条命令对照，含华为 USG / 华三 SecPath / 山石 StoneOS / 深信服 AF，支持参数填槽、分级筛选、收藏与自定义）、Cron 与配置转换（5 段 Cron 中文解析与未来 10 次触发时间，JSON / YAML / TOML 互转）、光功率与链路预算（dBm / mW 互转、光衰余量评估与 12 款常见光模块参考表）。
 - **全局体验**：浅色极简 / 深色监控双主题、卡片/宫格/列表视图切换、`⌘K / Ctrl+K` 智能命令面板（识别 IP/CIDR/域名/MAC/时间戳）、每个工具独立 Hash 分享链接、移动端一体化底栏。
 
 ## 本地运行与构建

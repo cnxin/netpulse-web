@@ -45,6 +45,7 @@ export const ConverterPage: React.FC = () => {
       colonUpper: pairs.join(':'),
       colonLower: pairs.join(':').toLowerCase(),
       dash: pairs.join('-').toLowerCase(),
+      huawei: `${hex.slice(0, 4)}-${hex.slice(4, 8)}-${hex.slice(8, 12)}`.toLowerCase(),
       cisco: `${hex.slice(0, 4)}.${hex.slice(4, 8)}.${hex.slice(8, 12)}`.toLowerCase(),
       plain: hex,
       oui,
@@ -101,6 +102,7 @@ export const ConverterPage: React.FC = () => {
               <tr><td style={{ color: 'var(--muted)' }}>冒号大写 (IEEE)</td><td><Copyable value={macInfo.colonUpper} /></td></tr>
               <tr><td style={{ color: 'var(--muted)' }}>冒号小写 (Linux)</td><td><Copyable value={macInfo.colonLower} /></td></tr>
               <tr><td style={{ color: 'var(--muted)' }}>短横线 (Windows)</td><td><Copyable value={macInfo.dash} /></td></tr>
+              <tr><td style={{ color: 'var(--muted)' }}>华为 / 华三 (4-4-4 短横线)</td><td><Copyable value={macInfo.huawei} /></td></tr>
               <tr><td style={{ color: 'var(--muted)' }}>点分 (Cisco)</td><td><Copyable value={macInfo.cisco} /></td></tr>
               <tr><td style={{ color: 'var(--muted)' }}>无分隔符</td><td><Copyable value={macInfo.plain} /></td></tr>
             </tbody>

@@ -60,7 +60,7 @@ jobs:
             "$VERSION" "$COMMIT" "${{ github.event.inputs.ref || 'v3' }}" "$BUILT_AT" > dist/version.json
           cat dist/version.json
 
-      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa42822ac1eab6504dd8 # v5.0.1
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: dist
 

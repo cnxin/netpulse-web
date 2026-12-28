@@ -1,9 +1,20 @@
-name: Deploy NetPulse Web to GitHub Pages
+name: Deploy NetPulse v3 Web to GitHub Pages
 
 on:
   push:
     branches: [main]
+  schedule:
+    # Automatically re-sync with cnxin/netpulse (v3 branch) every 6 hours
+    - cron: '0 */6 * * *'
   workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Branch or tag of cnxin/netpulse to build'
+        required: false
+        default: 'v3'
+        type: string
+  repository_dispatch:
+    types: [sync-netpulse-v3]
 
 permissions:
   contents: read
@@ -16,23 +27,47 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    name: Build NetPulse v3 Static Web
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - name: Checkout cnxin/netpulse (v3 unified frontend)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version: 24
+          repository: cnxin/netpulse
+          ref: ${{ github.event.inputs.ref || 'v3' }}
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
           cache: npm
-      - run: npm ci
-      - run: npm test
-      - run: npm run build
-      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run frontend & version parity tests
+        run: npm test
+
+      - name: Build static Web bundle
+        run: npm run build
+
+      - name: Write version.json metadata
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          COMMIT=$(git rev-parse --short HEAD)
+          BUILT_AT=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+          printf '{\n  "version": "v%s",\n  "commit": "%s",\n  "source": "cnxin/netpulse@%s",\n  "builtAt": "%s"\n}\n' \
+            "$VERSION" "$COMMIT" "${{ github.event.inputs.ref || 'v3' }}" "$BUILT_AT" > dist/version.json
+          cat dist/version.json
+
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa42822ac1eab6504dd8 # v5.0.1
         with:
           path: dist
 
   deploy:
+    name: Deploy to GitHub Pages
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

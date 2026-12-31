@@ -60,6 +60,14 @@ jobs:
             "$VERSION" "$COMMIT" "${{ github.event.inputs.ref || 'v3' }}" "$BUILT_AT" > dist/version.json
           cat dist/version.json
 
+      - name: Bundle Ed25519-signed releases-manifest.json (best-effort)
+        run: |
+          if curl -fsSL --max-time 20 "https://github.com/cnxin/netpulse/releases/latest/download/releases-manifest.json" -o dist/releases-manifest.json; then
+            node scripts/sign-release-manifest.mjs --verify dist/releases-manifest.json || rm -f dist/releases-manifest.json
+          else
+            echo "No releases-manifest.json published on latest release yet; skipping."
+          fi
+
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: dist
